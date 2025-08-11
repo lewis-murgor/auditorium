@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}New Booking{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">New Booking</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>{{ show_time.show_date.show.name }}</h5>
+                <small class="text-muted">
+                    {{ show_time.show_date.date }} at {{ show_time.time }}
+                </small>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn btn-primary">Create Booking</button>
+                    <a href="#" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Seat Availability</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="card bg-light mb-3">
+                            <div class="card-header">Balcony Seats</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ show_time.balcony_seats_available }} available</h5>
+                                <p class="card-text">{{ show_time.balcony_seat_price }} Rs each</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="card bg-light mb-3">
+                            <div class="card-header">Ordinary Seats</div>
+                            <div class="card-body">
+                                <h5 class="card-title">{{ show_time.ordinary_seats_available }} available</h5>
+                                <p class="card-text">{{ show_time.ordinary_seat_price }} Rs each</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

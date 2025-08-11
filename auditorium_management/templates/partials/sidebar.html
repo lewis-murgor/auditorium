@@ -1,0 +1,48 @@
+<div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+    <div class="position-sticky pt-3">
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                   href="{% url 'dashboard' %}">
+                    Dashboard
+                </a>
+            </li>
+            
+            {% if user.is_manager %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'show_' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'show_list' %}">
+                        Shows
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% if user.is_salesperson %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'booking_' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'booking_list' %}">
+                        Bookings
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% if user.is_accounts_clerk %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'expense_' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="#">
+                        Expenses
+                    </a>
+                </li>
+            {% endif %}
+            
+            {% if user.is_manager %}
+                <li class="nav-item">
+                    <a class="nav-link {% if 'report_' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'report_list' %}">
+                        Reports
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>

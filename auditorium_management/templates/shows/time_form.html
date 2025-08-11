@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'show_detail' show_date.show.id %}" class="btn btn-sm btn-outline-secondary">
+            Back to Show
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.time.label_tag }}
+                        {{ form.time }}
+                        {% if form.time.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.time.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.balcony_seats_available.label_tag }}
+                        {{ form.balcony_seats_available }}
+                        {% if form.balcony_seats_available.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.balcony_seats_available.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.ordinary_seats_available.label_tag }}
+                        {{ form.ordinary_seats_available }}
+                        {% if form.ordinary_seats_available.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.ordinary_seats_available.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.balcony_seat_price.label_tag }}
+                        {{ form.balcony_seat_price }}
+                        {% if form.balcony_seat_price.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.balcony_seat_price.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.ordinary_seat_price.label_tag }}
+                        {{ form.ordinary_seat_price }}
+                        {% if form.ordinary_seat_price.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.ordinary_seat_price.errors|join:", " }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Show Time</button>
+                    <a href="{% url 'show_detail' show_date.show.id %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Existing Times for {{ show_date.date }}</h5>
+            </div>
+            <div class="card-body">
+                {% if show_date.show_times.exists %}
+                <ul class="list-group">
+                    {% for time in show_date.show_times.all %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ time.time }}
+                        <span>
+                            <span class="badge bg-warning me-1">
+                                {{ time.balcony_seats_available }}B
+                            </span>
+                            <span class="badge bg-info">
+                                {{ time.ordinary_seats_available }}O
+                            </span>
+                        </span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="alert alert-info">
+                    No show times scheduled yet for this date.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialize time picker
+    document.addEventListener('DOMContentLoaded', function() {
+        flatpickr("#id_time", {
+            enableTime: true,
+            noCalendar: true,
+            dateFormat: "H:i",
+            time_24hr: true
+        });
+    });
+</script>
+{% endblock %}

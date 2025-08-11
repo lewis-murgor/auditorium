@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ show.name }} - Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Show Header -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="mb-0">{{ show.name }}</h2>
+                        {% if can_edit %}
+                        <div>
+                            <a href="{% url 'show_update' show.id %}" class="btn btn-sm btn-light">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="lead">{{ show.description }}</p>
+                    
+                    <!-- Statistics Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card text-white bg-success h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">Active Bookings</h6>
+                                    <h3 class="card-text">{{ stats.active_bookings }}</h3>
+                                    <small>of {{ stats.total_bookings }} total</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-info h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">Upcoming Shows</h6>
+                                    <h3 class="card-text">{{ stats.upcoming_shows }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-warning h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Revenue</h6>
+                                    <h3 class="card-text">{{ stats.revenue }} Rs</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Show Schedule -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0">Upcoming Shows</h3>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_dates %}
+                        {% for date in upcoming_dates %}
+                        <div class="mb-4 border-bottom pb-3">
+                            <h4 class="d-flex justify-content-between align-items-center">
+                                <span>{{ date.date }}</span>
+                                <span class="badge bg-primary">
+                                    {{ date.num_show_times }} show{{ date.num_show_times|pluralize }}
+                                </span>
+                            </h4>
+                            
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>Time</th>
+                                            <th>Availability</th>
+                                            <th>Balcony</th>
+                                            <th>Ordinary</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for time in date.times %}
+                                        <tr class="{% if time.is_almost_full %}table-warning{% endif %}">
+                                            <td>{{ time.time }}</td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <!--
+                                                    <div class="progress-bar 
+                                                        {% if time.booked_percentage > 90 %}bg-danger
+                                                        {% elif time.booked_percentage > 70 %}bg-warning
+                                                        {% else %}bg-success{% endif %}" 
+                                                        style="width: {{ time.booked_percentage }}%">
+                                                        {{ time.booked_percentage|floatformat:0 }}%
+                                                    </div>
+                                                    -->
+                                                </div>
+                                            </td>
+                                            <td>{{ time.balcony_price }} Rs ({{ time.balcony_seats }} left)</td>
+                                            <td>{{ time.ordinary_price }} Rs ({{ time.ordinary_seats }} left)</td>
+                                            <td>
+                                                <a href="{% url 'booking_create' time.id %}" 
+                                                   class="btn btn-sm btn-primary {% if time.balcony_seats == 0 and time.ordinary_seats == 0 %}disabled{% endif %}">
+                                                    Book Now
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-info">
+                            No upcoming shows scheduled.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">Quick Actions</h4>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if can_edit %}
+                        <a href="{% url 'show_date_create' show.id %}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> Add Show Date
+                        </a>
+                        <a href="{% url 'show_report' show.id %}" class="btn btn-info">
+                            <i class="fas fa-chart-bar"></i> View Report
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'show_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Shows
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Show Image -->
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">Show Poster</h4>
+                </div>
+                <div class="card-body text-center p-2">
+                    <img src="{{ show.image.url|default:'/static/images/default-show.jpg' }}" 
+                         alt="{{ show.name }}" 
+                         class="img-fluid rounded">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

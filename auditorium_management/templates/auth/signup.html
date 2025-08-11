@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card mt-5">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0 text-center">Create New Account</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate id="signup-form">
+                    {% csrf_token %}
+                    
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Error:</strong> Please correct the following:
+                        <ul>
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">Username</label>
+                        {{ form.username }}
+                        <div class="invalid-feedback" id="username-feedback"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_email" class="form-label">Email</label>
+                        {{ form.email }}
+                        <div class="invalid-feedback" id="email-feedback"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_phone" class="form-label">Phone Number</label>
+                        {{ form.phone }}
+                    </div>
+                    
+                    <div class="mb-3 password-container">
+                        <label for="id_password1" class="form-label">Password</label>
+                        {{ form.password1 }}
+                        <div class="password-strength mt-2">
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <small class="text-muted">Password strength: <span id="strength-text">Weak</span></small>
+                        </div>
+                        {{ form.password1.help_text|safe }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">Confirm Password</label>
+                        {{ form.password2 }}
+                        <div class="invalid-feedback" id="password2-feedback"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="show-password">
+                            <label class="form-check-label" for="show-password">
+                                Show passwords
+                            </label>
+                        </div>
+                    </div>
+
+                     <div class="card mb-3">
+                        <div class="card-header">
+                            <h6>Select Your Role</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="is_manager" id="id_is_manager">
+                                <label class="form-check-label" for="id_is_manager">
+                                    Manager
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="is_salesperson" id="id_is_salesperson">
+                                <label class="form-check-label" for="id_is_salesperson">
+                                    Salesperson
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="is_accounts_clerk" id="id_is_accounts_clerk">
+                                <label class="form-check-label" for="id_is_accounts_clerk">
+                                    Accounts Clerk
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary" id="submit-btn">Register</button>
+                    </div>
+                </form>
+                
+                <div class="mt-3 text-center">
+                    <p>Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Password visibility toggle
+    const showPasswordCheckbox = document.getElementById('show-password');
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+    
+    showPasswordCheckbox.addEventListener('change', function() {
+        const type = this.checked ? 'text' : 'password';
+        password1.type = type;
+        password2.type = type;
+    });
+    
+    // Password strength meter
+    password1.addEventListener('input', function() {
+        const strength = calculatePasswordStrength(this.value);
+        const strengthBar = document.querySelector('.password-strength .progress-bar');
+        const strengthText = document.getElementById('strength-text');
+        
+        strengthBar.style.width = strength.percentage + '%';
+        strengthBar.className = 'progress-bar bg-' + strength.color;
+        strengthText.textContent = strength.text;
+    });
+    
+    function calculatePasswordStrength(password) {
+        let strength = 0;
+        const length = password.length;
+        
+        // Length contributes up to 50%
+        strength += Math.min(50, (length / 8) * 50);
+        
+        // Contains both lower and uppercase letters
+        if (password.match(/([a-z].*[A-Z])|([A-Z].*[a-z])/)) {
+            strength += 10;
+        }
+        
+        // Contains numbers
+        if (password.match(/([0-9])/)) {
+            strength += 10;
+        }
+        
+        // Contains special characters
+        if (password.match(/([!,%,&,@,#,$,^,*,?,_,~])/)) {
+            strength += 20;
+        }
+        
+        // Contains both letters and numbers
+        if (password.match(/([a-zA-Z])/) && password.match(/([0-9])/)) {
+            strength += 10;
+        }
+        
+        strength = Math.min(100, Math.round(strength));
+        
+        if (strength < 40) {
+            return { percentage: strength, color: 'danger', text: 'Weak' };
+        } else if (strength < 70) {
+            return { percentage: strength, color: 'warning', text: 'Moderate' };
+        } else {
+            return { percentage: strength, color: 'success', text: 'Strong' };
+        }
+    }
+    
+    // Form validation
+    const form = document.getElementById('signup-form');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+});
+</script>
+
+<style>
+.password-requirements {
+    padding-left: 1.5em;
+    margin-top: 0.5em;
+    font-size: 0.9em;
+    color: #6c757d;
+}
+.password-container {
+    position: relative;
+}
+.password-strength {
+    margin-top: 0.5em;
+}
+.was-validated .form-control:invalid {
+    border-color: #dc3545;
+}
+.was-validated .form-control:valid {
+    border-color: #28a745;
+}
+</style>
+{% endblock %}

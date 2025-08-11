@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Reports Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                Print Report
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-secondary">
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Overall Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card text-white bg-primary mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Total Income</h6>
+                                <h4 class="card-text">{{ overall_stats.total_income|floatformat:2 }} Rs</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-danger mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Total Refunds</h6>
+                                <h4 class="card-text">{{ overall_stats.total_refunds|floatformat:2 }} Rs</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-warning mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Total Expenses</h6>
+                                <h4 class="card-text">{{ overall_stats.total_expenses|floatformat:2 }} Rs</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-success mb-3">
+                            <div class="card-body">
+                                <h6 class="card-title">Net Profit</h6>
+                                <h4 class="card-text">{{ overall_stats.net_profit|floatformat:2 }} Rs</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Show Performance</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Show</th>
+                                <th>Dates</th>
+                                <th>Bookings</th>
+                                <th>Income</th>
+                                <th>Expenses</th>
+                                <th>Profit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for show in shows %}
+                            <tr>
+                                <td>{{ show.name }}</td>
+                                <td>{{ show.show_dates.count }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ show.total_bookings }}</span>
+                                    <small class="text-muted">({{ show.cancelled_bookings }} cancelled)</small>
+                                </td>
+                                <td>{{ show.total_income|default:"0.00"|floatformat:2 }} Rs</td>
+                                <td>{{ show.total_expenses|default:"0.00"|floatformat:2 }} Rs</td>
+                                <td>
+                                    <span class="{% if show.profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ show.profit|floatformat:2 }} Rs
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'show_report' show.id %}" class="btn btn-sm btn-outline-info">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Top Salespersons</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for salesperson in salespersons %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ salesperson.username }}</h6>
+                            <small>{{ salesperson.total_bookings }} bookings</small>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small>Sales: {{ salesperson.total_sales|default:"0.00"|floatformat:2 }} Rs</small>
+                            <small>Commission: {{ salesperson.total_commission|default:"0.00"|floatformat:2 }} Rs</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5>Export Reports</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-file-earmark-excel fs-1 text-success"></i>
+                        <h5>Excel Export</h5>
+                        <a href="{% url 'export_reports' %}?format=xlsx" class="btn btn-outline-success">
+                            Download Excel
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-file-earmark-pdf fs-1 text-danger"></i>
+                        <h5>PDF Export</h5>
+                        <a href="{% url 'export_reports' %}?format=pdf" class="btn btn-outline-danger">
+                            Download PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="bi bi-file-earmark-text fs-1 text-primary"></i>
+                        <h5>CSV Export</h5>
+                        <a href="{% url 'export_reports' %}?format=csv" class="btn btn-outline-primary">
+                            Download CSV
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

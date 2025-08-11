@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Show Report - {{ show.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Show Report: {{ show.name }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{% url 'show_detail' show.id %}" class="btn btn-sm btn-outline-secondary">
+            Back to Show
+        </a>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-header">Total Income</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ total_income }} Rs</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger">
+            <div class="card-header">Total Refunds</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ total_refunds }} Rs</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-header">Total Expenses</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ total_expenses }} Rs</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-header">Net Profit</div>
+            <div class="card-body">
+                <h5 class="card-title">{{ net_profit }} Rs</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Bookings ({{ bookings.count }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Seat</th>
+                                <th>Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking.customer_name }}</td>
+                                <td>{{ booking.seat.seat_number }} ({{ booking.seat.get_seat_type_display }})</td>
+                                <td>
+                                    {% if booking.seat.seat_type == 'B' %}
+                                        {{ booking.seat.show_time.balcony_seat_price }}
+                                    {% else %}
+                                        {{ booking.seat.show_time.ordinary_seat_price }}
+                                    {% endif %} Rs
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Expenses ({{ expenses.count }})</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.get_expense_type_display }}</td>
+                                <td>{{ expense.amount }} Rs</td>
+                                <td>{{ expense.description|truncatechars:30 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

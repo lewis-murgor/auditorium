@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            {% if user.is_manager %}
+            <a href="{% url 'show_create' %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-plus-circle"></i> New Show
+            </a>
+            {% endif %}
+            {% if user.is_salesperson %}
+            <a href="#" class="btn btn-sm btn-outline-success">
+                <i class="bi bi-ticket-perforated"></i> New Booking
+            </a>
+            {% endif %}
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="bi bi-calendar3"></i> This Week
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#">Today</a></li>
+            <li><a class="dropdown-item" href="#">This Week</a></li>
+            <li><a class="dropdown-item" href="#">This Month</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="#">Custom Range</a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    {% if user.is_manager or user.is_salesperson %}
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Bookings</h6>
+                        <h2 class="mb-0">{{ summary.total_bookings }}</h2>
+                    </div>
+                    <i class="bi bi-ticket-perforated fs-1"></i>
+                </div>
+                <p class="card-text mt-2">
+                    <small>{{ summary.active_bookings }} active</small>
+                    <small class="float-end">{{ summary.cancelled_bookings }} cancelled</small>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if user.is_manager or user.is_accounts_clerk %}
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Revenue</h6>
+                        <h2 class="mb-0">{{ summary.total_income|floatformat:2 }} Rs</h2>
+                    </div>
+                    <i class="bi bi-cash-coin fs-1"></i>
+                </div>
+                <p class="card-text mt-2">
+                    <small>{{ summary.today_income|floatformat:2 }} Rs today</small>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if user.is_manager or user.is_accounts_clerk %}
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Total Expenses</h6>
+                        <h2 class="mb-0">{{ summary.total_expenses|floatformat:2 }} Rs</h2>
+                    </div>
+                    <i class="bi bi-currency-rupee fs-1"></i>
+                </div>
+                <p class="card-text mt-2">
+                    <small>{{ summary.pending_payments }} pending</small>
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title">Upcoming Shows</h6>
+                        <h2 class="mb-0">{{ summary.upcoming_shows }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-event fs-1"></i>
+                </div>
+                <p class="card-text mt-2">
+                    <small>{{ summary.today_shows }} today</small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Upcoming Shows Section -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Upcoming Shows</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_shows %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Show</th>
+                                <th>Date & Time</th>
+                                <th>Availability</th>
+                                {% if user.is_salesperson %}<th>Action</th>{% endif %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for show_time in upcoming_shows %}
+                            <tr>
+                                <td>{{ show_time.show_date.show.name }}</td>
+                                <td>
+                                    {{ show_time.show_date.date }}<br>
+                                    <small>{{ show_time.time }}</small>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <!--
+                                        {% widthratio show_time.booked_seats_count show_time.balcony_seats_available|add:show_time.ordinary_seats_available 100 as percentage %}
+                                        <div class="progress-bar bg-{% if percentage < 60 %}success{% elif percentage < 85 %}warning{% else %}danger{% endif %}" 
+                                             role="progressbar" style="width: {{ percentage }}%">
+                                            {{ percentage }}%
+                                        </div>
+                                        -->
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ show_time.balcony_seats_available }}B / {{ show_time.ordinary_seats_available }}O available
+                                    </small>
+                                </td>
+                                {% if user.is_salesperson %}
+                                <td>
+                                    <a href="{% url 'booking_create' show_time.id %}" class="btn btn-sm btn-outline-primary">
+                                        Book
+                                    </a>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'show_list' %}" class="btn btn-sm btn-outline-secondary float-end">
+                    View All Shows
+                </a>
+                {% else %}
+                <div class="alert alert-info">
+                    No upcoming shows scheduled.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Activity</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for activity in recent_activity %}
+                    <li class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>{{ activity.user.username }}</strong>
+                                {{ activity.action }}
+                                {% if activity.show %}
+                                <a href="{% url 'show_detail' activity.show.id %}">{{ activity.show.name }}</a>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ activity.timestamp|timesince }} ago</small>
+                        </div>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item">
+                        <div class="text-center text-muted">
+                            No recent activity
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Quick Stats Section -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% if user.is_manager or user.is_salesperson %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Your Bookings</h6>
+                                <h3>{{ user_stats.user_bookings }}</h3>
+                                <small class="text-muted">({{ user_stats.user_commission|floatformat:2 }} Rs commission)</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if user.is_manager or user.is_accounts_clerk %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Pending Payments</h6>
+                                <h3>{{ summary.pending_payments }}</h3>
+                                <small class="text-muted">to vendors</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Active Shows</h6>
+                                <h3>{{ summary.active_shows }}</h3>
+                                <small class="text-muted">this month</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body text-center">
+                                <h6>Total Staff</h6>
+                                <h3>{{ summary.total_staff }}</h3>
+                                <small class="text-muted">users</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_manager %}
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Sales Performance</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Salesperson</th>
+                                <th>Bookings</th>
+                                <th>Sales</th>
+                                <th>Commission</th>
+                                <th>Success Rate</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for salesperson in sales_performance %}
+                            <tr>
+                                <td>{{ salesperson.username }}</td>
+                                <td>{{ salesperson.total_bookings }}</td>
+                                <td>{{ salesperson.total_sales|floatformat:2 }} Rs</td>
+                                <td>{{ salesperson.total_commission|floatformat:2 }} Rs</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <!--
+                                        <div class="progress-bar bg-success" 
+                                             role="progressbar" style="width: {{ salesperson.success_rate }}%">
+                                            {{ salesperson.success_rate }}%
+                                        </div>
+                                        -->
+                                    </div>
+                                </td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-outline-info">
+                                        Details
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .progress {
+        background-color: #e9ecef;
+    }
+</style>
+{% endblock %}
